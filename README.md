@@ -72,7 +72,7 @@ Build the project and configure your MCP client to launch the server:
 ```json
 {
   "command": "node",
-  "args": ["/absolute/path/to/agents/dist/mcp/server.js"],
+    "args": ["/absolute/path/to/linkedin-content-publisher/dist/mcp/server.js"],
   "env": {
     "PUBLISHER_API_BASE_URL": "https://YOUR-FUNCTION.azurewebsites.net/api",
     "PUBLISHER_API_KEY": "YOUR_KEY"
