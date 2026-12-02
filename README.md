@@ -41,7 +41,7 @@ The included in-memory stores are for local development only.
 
 Every organization must use its own LinkedIn application and credentials. Do not share client secrets or access tokens. Access to Community Management APIs is reviewed separately by LinkedIn; cloning this repository does not grant API access.
 
-See [LinkedIn setup](docs/linkedin-setup.md) before configuring OAuth.
+See [LinkedIn setup](docs/linkedin-setup.md) before configuring OAuth. The [Community Management review walkthrough](docs/linkedin-review-walkthrough.md) explains the complete application, company verification, and Development Tier review process.
 
 ## Local setup
 

@@ -16,6 +16,8 @@ For organization publishing and Page management, review the current [Community M
 
 Approval is not automatic. LinkedIn reviews the organization, website, business email, privacy policy, Page association, application, and use case. Development and Standard tiers have different restrictions and review processes.
 
+For a practical description of every screen, verification email, and review status, follow the [Community Management review walkthrough](linkedin-review-walkthrough.md).
+
 For member publishing, consult the current [Share on LinkedIn](https://learn.microsoft.com/linkedin/consumer/integrations/self-serve/share-on-linkedin) documentation and the permissions shown for your application.
 
 ## 4. Configure OAuth
