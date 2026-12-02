@@ -1,0 +1,20 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "PUBLISHER_API_KEY": "replace-with-a-long-random-value",
+    "PUBLISHER_PUBLIC_BASE_URL": "http://localhost:7071/api",
+    "LINKEDIN_CLIENT_ID": "replace-me",
+    "LINKEDIN_CLIENT_SECRET": "replace-me",
+    "LINKEDIN_REDIRECT_URI": "http://localhost:7071/api/oauth/callback",
+    "LINKEDIN_OAUTH_SCOPES": "openid profile w_member_social",
+    "LINKEDIN_API_VERSION": "set-to-a-supported-YYYYMM-version",
+    "LINKEDIN_DEFAULT_AUTHOR_URN": "urn:li:person:replace-me",
+    "OAUTH_STATE_SECRET": "replace-with-a-different-long-random-value",
+    "LINKEDIN_TOKEN_FILE": ".local/linkedin-token.json",
+    "PUBLICATION_STORE": "memory",
+    "SCHEDULE_TABLE_NAME": "LinkedInSchedules",
+    "SCHEDULE_CONTAINER_NAME": "linkedin-scheduled-posts"
+  }
+}
