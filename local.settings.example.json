@@ -13,7 +13,11 @@
     "LINKEDIN_DEFAULT_AUTHOR_URN": "urn:li:person:replace-me",
     "OAUTH_STATE_SECRET": "replace-with-a-different-long-random-value",
     "LINKEDIN_TOKEN_FILE": ".local/linkedin-token.json",
+    "CAMPAIGN_GENERATOR": "demo",
+    "SITE_PUBLISHER": "embedded",
     "PUBLICATION_STORE": "memory",
+    "CAMPAIGN_TABLE_NAME": "ContentOpsCampaigns",
+    "CAMPAIGN_CONTAINER_NAME": "contentops-campaigns",
     "SCHEDULE_TABLE_NAME": "LinkedInSchedules",
     "SCHEDULE_CONTAINER_NAME": "linkedin-scheduled-posts"
   }

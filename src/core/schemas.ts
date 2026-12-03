@@ -26,6 +26,7 @@ export const DraftSchema = z.object({
 
 export const PublishRequestSchema = z.object({
   draft: DraftSchema,
+  campaignId: z.string().uuid().optional(),
   approvalFingerprint: z.string().regex(/^[a-f0-9]{64}$/),
   idempotencyKey: z.string().min(8).max(200),
 });

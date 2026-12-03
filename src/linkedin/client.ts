@@ -1,6 +1,7 @@
 import type { PublisherConfig } from "../core/config.js";
 import type { Draft } from "../core/schemas.js";
 import type { TokenRecord, TokenStore } from "../core/token-store.js";
+import { LinkedInMetricsSchema, type LinkedInMetrics } from "../core/insights.js";
 
 interface TokenResponse {
   access_token: string;
@@ -110,5 +111,42 @@ export class LinkedInClient {
     const response = await this.request(`https://api.linkedin.com/rest/posts/${encodeURIComponent(postUrn)}?viewContext=AUTHOR`, { headers: await this.headers(false) });
     if (!response.ok) throw new LinkedInApiError("LinkedIn post lookup failed", response.status, await response.text());
     return response.json();
+  }
+
+  async getPostAnalytics(authorUrn: string, postUrn: string): Promise<LinkedInMetrics> {
+    if (authorUrn.startsWith("urn:li:organization:")) return this.getOrganizationPostAnalytics(authorUrn, postUrn);
+    return this.getMemberPostAnalytics(postUrn);
+  }
+
+  private async getOrganizationPostAnalytics(authorUrn: string, postUrn: string): Promise<LinkedInMetrics> {
+    const url = new URL("https://api.linkedin.com/rest/organizationalEntityShareStatistics");
+    url.searchParams.set("q", "organizationalEntity");
+    url.searchParams.set("organizationalEntity", authorUrn);
+    url.searchParams.set(postUrn.startsWith("urn:li:share:") ? "shares" : "ugcPosts", `List(${postUrn})`);
+    const response = await this.request(url, { headers: await this.headers(false) });
+    if (!response.ok) throw new LinkedInApiError("LinkedIn organization analytics lookup failed", response.status, await response.text());
+    const body = await response.json() as { elements?: Array<{ totalShareStatistics?: Record<string, number> }> };
+    const stats = body.elements?.[0]?.totalShareStatistics ?? {};
+    return LinkedInMetricsSchema.parse({
+      capturedAt: new Date().toISOString(), impressions: stats.impressionCount ?? 0, uniqueImpressions: stats.uniqueImpressionsCount,
+      clicks: stats.clickCount, reactions: stats.likeCount ?? 0, comments: stats.commentCount ?? 0, reshares: stats.shareCount ?? 0, engagementRate: stats.engagement,
+    });
+  }
+
+  private async getMemberPostAnalytics(postUrn: string): Promise<LinkedInMetrics> {
+    const metrics = ["IMPRESSION", "MEMBERS_REACHED", "REACTION", "COMMENT", "RESHARE", "LINK_CLICKS"] as const;
+    const values = await Promise.all(metrics.map(async (metric) => {
+      const url = new URL("https://api.linkedin.com/rest/memberCreatorPostAnalytics");
+      const kind = postUrn.startsWith("urn:li:share:") ? "share" : "ugc";
+      url.searchParams.set("q", "entity"); url.searchParams.set("entity", `(${kind}:${postUrn})`); url.searchParams.set("queryType", metric); url.searchParams.set("aggregation", "TOTAL");
+      const response = await this.request(url, { headers: await this.headers(false) });
+      if (!response.ok) throw new LinkedInApiError(`LinkedIn member analytics lookup failed for ${metric}`, response.status, await response.text());
+      const body = await response.json() as { elements?: Array<{ count?: number }> };
+      return [metric, body.elements?.reduce((sum, item) => sum + (item.count ?? 0), 0) ?? 0] as const;
+    }));
+    const result = Object.fromEntries(values) as Record<(typeof metrics)[number], number>;
+    const impressions = result.IMPRESSION;
+    const interactions = result.REACTION + result.COMMENT + result.RESHARE;
+    return LinkedInMetricsSchema.parse({ capturedAt: new Date().toISOString(), impressions, uniqueImpressions: result.MEMBERS_REACHED, clicks: result.LINK_CLICKS, reactions: result.REACTION, comments: result.COMMENT, reshares: result.RESHARE, engagementRate: impressions > 0 ? interactions / impressions : 0 });
   }
 }

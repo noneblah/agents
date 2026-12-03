@@ -32,13 +32,21 @@ LINKEDIN_DEFAULT_AUTHOR_URN=urn:li:organization:<id>
 OAUTH_STATE_SECRET=<different long random secret>
 AZURE_KEY_VAULT_URL=https://<vault>.vault.azure.net
 LINKEDIN_TOKEN_SECRET_NAME=linkedin-oauth-token-json
+CAMPAIGN_GENERATOR=demo
+SITE_PUBLISHER=embedded
 PUBLICATION_STORE=table
 PUBLICATION_TABLE_NAME=LinkedInPublications
 SCHEDULE_TABLE_NAME=LinkedInSchedules
 SCHEDULE_CONTAINER_NAME=linkedin-scheduled-posts
+CAMPAIGN_TABLE_NAME=ContentOpsCampaigns
+CAMPAIGN_CONTAINER_NAME=contentops-campaigns
 AZURE_STORAGE_CONNECTION_STRING=<protected storage connection string>
 LINKEDIN_ENABLE_REFRESH=false
 ```
+
+`CAMPAIGN_GENERATOR=demo` needs no additional credential. For a production generator, use `CAMPAIGN_GENERATOR=webhook`, set `CAMPAIGN_GENERATOR_URL`, and optionally store `CAMPAIGN_GENERATOR_API_KEY` as a Key Vault reference. See the [campaign generator contract](campaign-generator.md).
+
+`SITE_PUBLISHER=embedded` serves approved articles from the Function App. To publish into an existing CMS or website pipeline, use `SITE_PUBLISHER=webhook`, configure `SITE_PUBLISHER_URL`, and optionally store `SITE_PUBLISHER_API_KEY` as a Key Vault reference. See the [website publisher contract](website-publisher.md).
 
 Use Key Vault references for the LinkedIn client secret, publisher API key, OAuth state secret, and storage connection string. The OAuth token is written directly to the configured Key Vault secret by the service.
 

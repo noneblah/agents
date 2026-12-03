@@ -1,12 +1,18 @@
-# Content Publisher
+# ContentOps Publisher
 
-A self-hosted service for previewing, approving, scheduling, and publishing content to LinkedIn member profiles and organization pages. It provides an HTTP API and an MCP server while keeping LinkedIn credentials in the backend.
+A self-hosted workspace that turns a brand brief into a reviewable campaign pack, then previews, approves, schedules, and publishes the exact LinkedIn version. It includes a web workspace, HTTP API, and MCP server while keeping LinkedIn credentials in the backend.
 
-This project does not generate content by itself. Bring your preferred editorial workflow, application, or automation and use the protected publishing interface for the final delivery step.
+The built-in demo generator makes the complete workflow immediately testable without an AI account. For production content, connect any model or editorial system through the provider-neutral campaign webhook.
 
 ## Why use it
 
 - LinkedIn OAuth credentials stay on infrastructure you control.
+- One structured brief produces an article, LinkedIn post, visual brief, and source list.
+- The approved article can publish through the embedded host or a website webhook.
+- A campaign calendar keeps planned work, channel status, and destinations together.
+- LinkedIn performance snapshots become transparent recommendations for the next campaign.
+- Brand context is reused across campaigns and stays in the operator's browser.
+- Generation is provider-neutral: use the safe demo or your own webhook backend.
 - Previewing never publishes.
 - Publication requires the fingerprint of the exact approved preview.
 - Idempotency keys protect against duplicate posts.
@@ -18,15 +24,19 @@ This project does not generate content by itself. Bring your preferred editorial
 ## Architecture
 
 ```text
-editorial client or MCP client
+web workspace, editorial client, or MCP client
             |
             | API key
             v
-Azure Functions HTTP API ---- LinkedIn OAuth and Posts API
+Azure Functions HTTP API ---- campaign generator webhook
+            |
+            +---------------- LinkedIn OAuth and Posts API
+            |
+            +---------------- website publishing webhook
             |
             +---- Key Vault (OAuth token)
             |
-            +---- Table and Blob Storage (idempotency and schedules)
+            +---- Table and Blob Storage (campaigns, idempotency, schedules, metrics)
 ```
 
 The included in-memory stores are for local development only.
@@ -65,6 +75,28 @@ curl -X POST http://localhost:7071/api/oauth/start \
 
 Open the returned URL, authorize the requested permissions, and allow LinkedIn to redirect to `/api/oauth/callback`.
 
+## ContentOps Workspace
+
+After starting the Functions host, open:
+
+```text
+http://localhost:7071/api/workspace
+```
+
+The workspace keeps the publisher API key in `sessionStorage` and brand context in `localStorage`; neither is embedded in the page. A campaign follows five visible stages:
+
+1. Add brand context and a topic or source URL.
+2. Generate one structured campaign pack.
+3. Review the article, LinkedIn copy, visual direction, and sources together.
+4. Approve and publish the exact website article; its URL becomes the LinkedIn destination.
+5. Preview and publish the exact LinkedIn version, then refresh metrics and review next-content recommendations.
+
+`CAMPAIGN_GENERATOR=demo` is the default and deliberately labels its output as a draft that must be edited and verified. To connect a real content engine, set `CAMPAIGN_GENERATOR=webhook` and follow the [campaign generator contract](docs/campaign-generator.md).
+
+`SITE_PUBLISHER=embedded` serves approved articles directly from the Functions app for evaluation. Production websites can use the provider-neutral [website publisher contract](docs/website-publisher.md). The calendar uses `plannedAt` when present and otherwise falls back to campaign creation time.
+
+LinkedIn insight refresh supports both organization and member posts when the application has the corresponding analytics permission. Recommendations use a documented heuristic and show their source signals; they are suggestions for the next experiment, not guaranteed performance claims.
+
 ## MCP configuration
 
 Build the project and configure your MCP client to launch the server:
@@ -82,6 +114,11 @@ Build the project and configure your MCP client to launch the server:
 
 Available tools:
 
+- `contentops_generate_campaign`
+- `contentops_list_campaigns`
+- `contentops_preview_site_article`
+- `contentops_publish_site_article`
+- `contentops_refresh_linkedin_insights`
 - `linkedin_connection_status`
 - `linkedin_authorization_url`
 - `linkedin_preview_post`

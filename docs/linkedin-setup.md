@@ -30,6 +30,8 @@ https://<your-function-app>.azurewebsites.net/api/oauth/callback
 
 Set `LINKEDIN_OAUTH_SCOPES` only to scopes actually granted to the application. Typical publishing scopes may include `w_member_social` or `w_organization_social`, depending on the approved product and author type. The authorizing member must have an eligible role for the target Page.
 
+Performance feedback is optional and requires additional approved access. Organization share statistics use `rw_organization_admin`; member post analytics use `r_member_postAnalytics`. If these scopes are not granted, publishing continues to work but insight refresh returns the LinkedIn permission error. Request only the analytics access needed for the configured author type.
+
 Set `LINKEDIN_DEFAULT_AUTHOR_URN` to the intended author:
 
 ```text

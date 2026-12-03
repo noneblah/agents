@@ -17,6 +17,14 @@ export interface PublisherConfig {
   publicationTableName: string;
   scheduleTableName: string;
   scheduleContainerName: string;
+  campaignGenerator: "demo" | "webhook";
+  campaignGeneratorUrl?: string;
+  campaignGeneratorApiKey?: string;
+  campaignTableName: string;
+  campaignContainerName: string;
+  sitePublisher: "embedded" | "webhook";
+  sitePublisherUrl?: string;
+  sitePublisherApiKey?: string;
 }
 
 function required(name: string): string {
@@ -29,6 +37,20 @@ export function loadConfig(): PublisherConfig {
   const publicationStore = (process.env.PUBLICATION_STORE ?? "table") as "table" | "memory";
   if (!(["table", "memory"] as const).includes(publicationStore)) {
     throw new Error("PUBLICATION_STORE must be 'table' or 'memory'");
+  }
+  const campaignGenerator = (process.env.CAMPAIGN_GENERATOR ?? "demo") as "demo" | "webhook";
+  if (!(["demo", "webhook"] as const).includes(campaignGenerator)) {
+    throw new Error("CAMPAIGN_GENERATOR must be 'demo' or 'webhook'");
+  }
+  if (campaignGenerator === "webhook" && !process.env.CAMPAIGN_GENERATOR_URL?.trim()) {
+    throw new Error("CAMPAIGN_GENERATOR_URL is required when CAMPAIGN_GENERATOR=webhook");
+  }
+  const sitePublisher = (process.env.SITE_PUBLISHER ?? "embedded") as "embedded" | "webhook";
+  if (!(["embedded", "webhook"] as const).includes(sitePublisher)) {
+    throw new Error("SITE_PUBLISHER must be 'embedded' or 'webhook'");
+  }
+  if (sitePublisher === "webhook" && !process.env.SITE_PUBLISHER_URL?.trim()) {
+    throw new Error("SITE_PUBLISHER_URL is required when SITE_PUBLISHER=webhook");
   }
 
   return {
@@ -50,5 +72,13 @@ export function loadConfig(): PublisherConfig {
     publicationTableName: process.env.PUBLICATION_TABLE_NAME?.trim() || "LinkedInPublications",
     scheduleTableName: process.env.SCHEDULE_TABLE_NAME?.trim() || "LinkedInSchedules",
     scheduleContainerName: process.env.SCHEDULE_CONTAINER_NAME?.trim() || "linkedin-scheduled-posts",
+    campaignGenerator,
+    campaignGeneratorUrl: process.env.CAMPAIGN_GENERATOR_URL?.trim() || undefined,
+    campaignGeneratorApiKey: process.env.CAMPAIGN_GENERATOR_API_KEY?.trim() || undefined,
+    campaignTableName: process.env.CAMPAIGN_TABLE_NAME?.trim() || "ContentOpsCampaigns",
+    campaignContainerName: process.env.CAMPAIGN_CONTAINER_NAME?.trim() || "contentops-campaigns",
+    sitePublisher,
+    sitePublisherUrl: process.env.SITE_PUBLISHER_URL?.trim() || undefined,
+    sitePublisherApiKey: process.env.SITE_PUBLISHER_API_KEY?.trim() || undefined,
   };
 }

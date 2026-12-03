@@ -4,6 +4,7 @@ import { basename } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
+import { BrandProfileSchema, CampaignBriefSchema } from "../core/campaign.js";
 
 const apiBaseUrl = process.env.PUBLISHER_API_BASE_URL?.replace(/\/$/, "");
 const apiKey = process.env.PUBLISHER_API_KEY;
@@ -40,9 +41,17 @@ function mimeType(path: string): "image/jpeg" | "image/png" | "image/gif" {
   throw new Error("Only PNG, JPEG, and GIF images are supported");
 }
 
-const server = new McpServer({ name: "content-publisher", version: "0.1.0" });
+const server = new McpServer({ name: "content-publisher", version: "0.2.0" });
 const output = (value: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }] });
 
+server.tool("contentops_generate_campaign", "Generate a structured campaign pack with an article, LinkedIn post, visual brief, and sources.", { brand: BrandProfileSchema, brief: CampaignBriefSchema }, async (input) => output(await call("/campaigns/generate", { method: "POST", body: JSON.stringify(input) })));
+server.tool("contentops_list_campaigns", "List the campaign calendar with publication status, metrics, and recommendations.", { from: z.string().datetime({ offset: true }).optional(), to: z.string().datetime({ offset: true }).optional() }, async ({ from, to }) => {
+  const query = new URLSearchParams({ ...(from ? { from } : {}), ...(to ? { to } : {}) });
+  return output(await call(`/campaigns${query.size ? `?${query}` : ""}`));
+});
+server.tool("contentops_preview_site_article", "Preview the exact website article and create its approval fingerprint. This never publishes.", { campaignId: z.string().uuid() }, async ({ campaignId }) => output(await call(`/campaigns/${campaignId}/site/preview`, { method: "POST", body: "{}" })));
+server.tool("contentops_publish_site_article", "Publish the exact approved website article through the configured site adapter.", { campaignId: z.string().uuid(), approvalFingerprint: z.string().regex(/^[a-f0-9]{64}$/), idempotencyKey: z.string().min(8).max(200) }, async ({ campaignId, approvalFingerprint, idempotencyKey }) => output(await call(`/campaigns/${campaignId}/site/publish`, { method: "POST", body: JSON.stringify({ approvalFingerprint, idempotencyKey }) })));
+server.tool("contentops_refresh_linkedin_insights", "Refresh LinkedIn metrics for a published campaign and generate next-content recommendations.", { campaignId: z.string().uuid() }, async ({ campaignId }) => output(await call(`/campaigns/${campaignId}/metrics/refresh`, { method: "POST", body: "{}" })));
 server.tool("linkedin_connection_status", "Check whether the LinkedIn OAuth connection is active.", {}, async () => output(await call("/connection")));
 server.tool("linkedin_authorization_url", "Create a short-lived URL for the account owner to authorize LinkedIn publishing.", {}, async () => output(await call("/oauth/start", { method: "POST", body: "{}" })));
 server.tool("linkedin_preview_post", "Build an exact preview and approval fingerprint. This never publishes.", draftShape, async (input) => output(await call("/posts/preview", { method: "POST", body: JSON.stringify(await buildDraft(input)) })));
